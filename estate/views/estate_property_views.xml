@@ -34,12 +34,15 @@
                 <field name="bedrooms" />
                 <field name="living_area" string="Living Area (sqm)" />
                 <field name="facades" />
-                <!-- <filter string="Available"
-                    name="date_availability"
-                    domain="[('date_availability', '>=', today())]">
-                    <field name="date_availability" />
-                </filter> -->
-
+                <filter string="Available"
+                    name="state"
+                    domain="['|',
+                        ('state', '=', 'new'),
+                        ('state', '=', 'offer_received')]">
+                </filter>
+                <group>
+                    <filter string="Group By Postcode" name="groupby_postcode" context="{'group_by':'postcode'}"/>
+                </group>
             </search>
         </field>
     </record>
@@ -78,8 +81,8 @@
                                 <field name="garden" />
                                 <field name="garden_area" string="Garden Area (sqm)" />
                                 <field name="garden_orientation" string="Garden Orientation" />
+                                <field name="state" />
                             </group>
-                            <group></group>
                         </page>
                     </notebook>
                 </sheet>
