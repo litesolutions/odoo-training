@@ -15,6 +15,8 @@
         <field name="arch" type="xml">
             <list string="Properties">
                 <field name="name"/>
+                <field name="property_type_id"/>
+                <field name="tag_ids" widget="many2many_tags"/>
                 <field name="postcode"/>
                 <field name="bedrooms"/>
                 <field name="living_area"/>
@@ -38,8 +40,12 @@
                         </h1>
                     </div>
                     <group>
+                        <field name="tag_ids" widget="many2many_tags"/>
+                    </group>
+                    <group>
                         <group>
                             <field name="state"/>
+                            <field name="property_type_id"/>
                             <field name="postcode"/>
                             <field name="date_availability"/>
                         </group>
@@ -62,6 +68,17 @@
                                 <field name="active"/>
                             </group>
                         </page>
+                        <page string="Offers" name="offers">
+                            <!-- No context needed: new offers get property_id automatically,
+                                 from the web client while editing, then from the ORM on save. -->
+                            <field name="offer_ids"/>
+                        </page>
+                        <page string="Other Info" name="other_info">
+                            <group>
+                                <field name="salesperson_id"/>
+                                <field name="buyer_id"/>
+                            </group>
+                        </page>
                     </notebook>
                 </sheet>
             </form>
@@ -76,6 +93,7 @@
                 <!-- filter_domain: 'self' is the text typed in the search bar -->
                 <field name="name" string="Title or Description"
                        filter_domain="['|', ('name', 'ilike', self), ('description', 'ilike', self)]"/>
+                <field name="property_type_id"/>
                 <field name="postcode"/>
                 <field name="expected_price"/>
                 <field name="bedrooms"/>
