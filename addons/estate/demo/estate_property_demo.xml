@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="property_demo_piso_gracia" model="estate.property">
+        <field name="name">Piso luminoso en Gràcia</field>
+        <field name="postcode">08012</field>
+        <field name="expected_price">285000</field>
+        <field name="bedrooms">2</field>
+        <field name="living_area">74</field>
+        <field name="facades">1</field>
+        <field name="state">new</field>
+    </record>
+
+    <record id="property_demo_atico_gracia" model="estate.property">
+        <field name="name">Ático con terraza en Gràcia</field>
+        <field name="postcode">08012</field>
+        <field name="expected_price">415000</field>
+        <field name="bedrooms">3</field>
+        <field name="living_area">110</field>
+        <field name="facades">2</field>
+        <field name="state">offer_received</field>
+    </record>
+
+    <record id="property_demo_estudio_gracia" model="estate.property">
+        <field name="name">Estudio en Gràcia</field>
+        <field name="postcode">08012</field>
+        <field name="expected_price">185000</field>
+        <field name="bedrooms">1</field>
+        <field name="living_area">42</field>
+        <field name="facades">1</field>
+        <field name="state">sold</field>
+        <field name="selling_price">180000</field>
+    </record>
+
+    <record id="property_demo_duplex_poblenou" model="estate.property">
+        <field name="name">Dúplex en el Poblenou</field>
+        <field name="postcode">08005</field>
+        <field name="expected_price">395000</field>
+        <field name="bedrooms">3</field>
+        <field name="living_area">102</field>
+        <field name="facades">2</field>
+        <field name="state">new</field>
+    </record>
+
+    <record id="property_demo_loft_poblenou" model="estate.property">
+        <field name="name">Loft en el Poblenou</field>
+        <field name="postcode">08005</field>
+        <field name="expected_price">245000</field>
+        <field name="bedrooms">1</field>
+        <field name="living_area">60</field>
+        <field name="facades">1</field>
+        <field name="state">offer_accepted</field>
+    </record>
+
+    <record id="property_demo_casa_mataro" model="estate.property">
+        <field name="name">Casa con jardín en Mataró</field>
+        <field name="postcode">08302</field>
+        <field name="expected_price">485000</field>
+        <field name="bedrooms">4</field>
+        <field name="living_area">165</field>
+        <field name="facades">3</field>
+        <field name="garage" eval="True"/>
+        <field name="garden" eval="True"/>
+        <field name="garden_area">85</field>
+        <field name="garden_orientation">south</field>
+        <field name="state">offer_received</field>
+    </record>
+
+    <record id="property_demo_piso_mataro" model="estate.property">
+        <field name="name">Piso cerca de la estación de Mataró</field>
+        <field name="postcode">08302</field>
+        <field name="expected_price">220000</field>
+        <field name="bedrooms">2</field>
+        <field name="living_area">74</field>
+        <field name="facades">1</field>
+        <field name="state">canceled</field>
+    </record>
+</odoo>
