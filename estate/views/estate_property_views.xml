@@ -4,5 +4,7 @@
         <field name="name">Properties</field>
         <field name="res_model">estate.property</field>
         <field name="view_mode">list,form</field>
+        <!-- default_<field>: prefills new records created from this action -->
+        <field name="context">{'default_living_area': 100}</field>
     </record>
 </odoo>

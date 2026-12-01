@@ -1,13 +1,23 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class EstateProperty(models.Model):
     _name = 'estate.property'
     _description = "Real Estate Property"
 
+    @api.model
+    def default_get(self, fields):
+        # Extending defaults: super() returns the original defaults (field
+        # defaults, context, user-defined ones). Only set ours as a fallback,
+        # checking the key rather than the value so that a default of 0 is kept.
+        res = super().default_get(fields)
+        if 'facades' in fields and 'facades' not in res:
+            res['facades'] = 2
+        return res
+
     name = fields.Char(required=True)
     description = fields.Text()
-    postcode = fields.Char()
+    postcode = fields.Char(default=lambda self: self.env.company.zip)
     date_availability = fields.Date(
         copy=False,
         default=lambda self: fields.Date.add(fields.Date.context_today(self), months=3),

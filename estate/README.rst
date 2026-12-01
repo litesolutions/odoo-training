@@ -24,6 +24,9 @@ Tips & Warnings
 - ⚠️ **The shell is superuser:** ``odoo-bin shell`` runs as the superuser
   (uid 1, not admin), so access rights don't apply there. Test as a user with
   ``.with_user(env.ref('base.user_demo'))``.
+- ⚠️ **readonly is only in the UI:** ``readonly=True`` doesn't protect a field
+  from code or RPC: any user allowed to write properties can write
+  ``selling_price``.
 
 Module updates and XML ids
 ==========================
@@ -58,3 +61,102 @@ Tips & Warnings
   the whole update fail.
 - ⚠️ **required isn't forced on existing NULLs:** if some rows already have no
   value, ``-u`` only logs a warning and the column stays nullable.
+
+Default values
+==============
+
+Ways to prefill a field on new records, from weakest to strongest: each one
+overrides the previous ones. A ``default_get()`` override has the last word,
+since it runs after all the others.
+
+Defaults can depend on the context, but not on other fields of the record.
+For field values that depend on each other, use computed fields.
+
+Field attribute
+---------------
+
+.. code-block:: python
+
+    bedrooms = fields.Integer(default=2)
+    postcode = fields.Char(default=lambda self: self.env.company.zip)
+    date_availability = fields.Date(default=fields.Date.today)
+
+Applied when a record is created: when the form opens, or on ``create()``.
+A callable can read anything outside the record: the user, the company, the
+context or other records.
+
+- ⚠️ **Evaluated once at startup:** ``default=fields.Date.today()`` (with
+  parentheses) runs when the server starts, so every record gets that day.
+  Pass a callable: ``default=fields.Date.today`` (no parentheses), or a
+  lambda for anything more: ``default=lambda self: ...``.
+- 💡 **Today in the user's timezone:** ``fields.Date.context_today(self)``,
+  as used for ``date_availability`` in `models/estate_property.py
+  <models/estate_property.py>`__.
+- ⚠️ **Not a database default:** the PostgreSQL column has no ``DEFAULT``, so
+  an ``INSERT`` from psql doesn't get it.
+
+User-defined defaults
+---------------------
+
+.. code-block:: xml
+
+    <function model="ir.default" name="set" eval="('estate.property', 'garage', True)"/>
+
+Stored as ``ir.default`` records, which is what "Set Default Values" in
+developer mode creates. They can be limited to a user or a company, and are
+listed in Settings > Technical > Actions > User-defined Defaults.
+`data/ir_default_data.xml <data/ir_default_data.xml>`__ sets one at install.
+
+- 💡 **Set them once:** put them in a ``noupdate="1"`` block so a module
+  update doesn't overwrite what users changed since.
+- ⚠️ **Only at install:** a ``<function>`` in a ``noupdate="1"`` block runs
+  when the module is installed, not on update: a database that already had
+  the module doesn't get the default.
+
+Context
+-------
+
+.. code-block:: xml
+
+    <field name="context">{'default_living_area': 100}</field>
+
+``default_<field>`` keys in an action's or button's context override field and
+user-defined defaults. The "Properties" action in
+`views/estate_property_views.xml <views/estate_property_views.xml>`__ prefills
+``living_area`` with 100 this way.
+
+- ⚠️ **Context keys spread:** a ``default_<field>`` key applies to every
+  record created while the context is active, in any model with a field of
+  that name, e.g. records created by a button or by code running with that
+  context. Keep these keys on actions and buttons; don't pass them along in
+  Python code.
+
+``default_get()`` override
+--------------------------
+
+.. code-block:: python
+
+    @api.model
+    def default_get(self, fields):
+        # self.env.context is the caller's context: user keys (lang, tz, uid...) and the action's or button's keys.
+        # Before super(), add ours first to keep the caller's default_* key, or last to override it.
+        context = {'default_garden': True, **self.env.context}
+        res = super(EstateProperty, self.with_context(context)).default_get(fields)
+        if 'facades' in fields and 'facades' not in res:
+            res['facades'] = 2  # fallback: only if no other default was found, 0 included
+        if 'state' in fields:
+            res['state'] = 'new'  # forced: wins over every other default
+        return res
+
+``EstateProperty.default_get`` in `models/estate_property.py
+<models/estate_property.py>`__ uses the fallback case for ``facades``.
+
+- 💡 **Only fill requested fields:** ``default_get`` is called with different
+  lists: all the form's fields, only the fields missing from the values given
+  to ``create()``, or a single field. Check ``if 'facades' in fields``.
+- ⚠️ **fields is hidden:** inside ``default_get(self, fields)``, ``fields`` is
+  the list of requested names, so ``fields.Date.today()`` fails there with
+  "'list' object has no attribute 'Date'".
+- ⚠️ **No dependency between fields:** ``default_get()`` receives field names
+  only, never the values given to ``create()``, so a default can't read
+  another field of the record. Use a computed field instead.
