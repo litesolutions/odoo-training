@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="property_type_house" model="estate.property.type">
+        <field name="name">House</field>
+    </record>
+    <record id="property_type_country_house" model="estate.property.type">
+        <field name="name">Country House</field>
+    </record>
+    <record id="property_type_office" model="estate.property.type">
+        <field name="name">Office</field>
+    </record>
+</odoo>

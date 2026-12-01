@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="property_tag_cozy" model="estate.property.tag">
+        <field name="name">Cozy</field>
+    </record>
+    <record id="property_tag_renovated" model="estate.property.tag">
+        <field name="name">Renovated</field>
+    </record>
+    <record id="property_tag_quiet" model="estate.property.tag">
+        <field name="name">Quiet Area</field>
+    </record>
+    <record id="property_tag_parking" model="estate.property.tag">
+        <field name="name">Parking</field>
+    </record>
+</odoo>
