@@ -95,3 +95,34 @@ action enables the "Available" filter when it opens.
 - ⚠️ **No dependency between fields:** a default can't depend on another field
   of the same record, since values given to ``create()`` aren't in
   ``fields``. Use a computed field instead.
+
+One2many fields
+===============
+
+``offer_ids`` on ``estate.property`` is the reverse side of the Many2one
+``property_id`` on ``estate.property.offer``.
+
+- Stored, but no column: like any non-computed field it is ``store=True``,
+  so the ORM reads and writes it through the database and it can be searched.
+  The data itself lives in the child table's ``property_id``, which must exist
+  for the One2many to work.
+- Offers created from the property's inline ``offer_ids`` list are linked
+  automatically: on save, the ORM writes the property's id into
+  ``property_id``, without any context key. See the ``offer_ids`` field in
+  `views/estate_property_views.xml <views/estate_property_views.xml>`__.
+- A child has exactly one parent. If records must be shared, use a Many2many.
+- Lines added or changed in the form are saved together with the parent.
+
+Tips & Warnings
+---------------
+
+- ⚠️ **Slow searches:** ``[('offer_ids.price', '>', 100000)]`` becomes a
+  subquery, ``id IN (SELECT property_id FROM estate_property_offer WHERE
+  price > 100000)``. You also can't sort or group by a One2many.
+- 💡 **Tags as a read-only summary:** ``widget="many2many_tags"`` also works on
+  a One2many. Use it with ``readonly="1"``.
+- ⚠️ **Removing a tag detaches the child:** it detaches the offer from its
+  property. Since ``property_id`` is required, saving fails with a NOT NULL
+  error.
+- ⚠️ **Adding a tag moves a child:** it links an existing offer, which moves it
+  from its current property to this one.
