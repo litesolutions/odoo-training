@@ -1,0 +1,57 @@
+# Based on Odoo's own ruff.toml (odoo/odoo, 20.0)
+target-version = "py312"
+
+[lint]
+select = [
+    "BLE",  # flake8-blind-except
+    "C",    # flake8-comprehensions
+    "COM",  # flake8-commas
+    "E",    # pycodestyle errors
+    "EM",   # flake8-errmsg
+    "EXE",  # flake8-executable
+    "F",    # Pyflakes
+    "FLY",  # flynt
+    "G",    # flake8-logging-format
+    "I",    # isort
+    "INT",  # flake8-gettext
+    "ISC",  # flake8-implicit-str-concat
+    "LOG",  # flake8-logging
+    "PGH",  # pygrep-hooks
+    "PIE",  # flake8-pie
+    "PLC",  # Pylint convention
+    "PLE",  # Pylint error
+    "PLW",  # Pylint warning
+    "RET",  # flake8-return
+    "RUF",  # Ruff-specific rules
+    "SIM",  # flake8-simplify
+    "T",    # flake8-print
+    "TID",  # flake8-tidy-imports
+    "TRY",  # tryceratops
+    "UP",   # pyupgrade
+    "W",    # pycodestyle warnings
+]
+ignore = [
+    "C408",     # unnecessary-collection-call: dict(...) is common in Odoo
+    "C901",     # complex-structure
+    "COM812",   # missing-trailing-comma
+    "E501",     # line-too-long
+    "EM102",    # f-string-in-exception
+    "PIE790",   # unnecessary-placeholder
+    "PLW2901",  # redefined-loop-name
+    "RUF012",   # mutable-class-default: Odoo class attributes (_inherit, ...)
+    "SIM102",   # collapsible-if
+    "SIM105",   # suppressible-exception
+    "SIM108",   # if-else-block-instead-of-if-exp
+    "TRY003",   # raise-vanilla-args
+    "TRY300",   # try-consider-else
+    "UP031",    # printf-string-formatting: needed for _() translations
+]
+
+[lint.per-file-ignores]
+"**/__init__.py" = ["F401", "I001"]  # Odoo __init__ files: one plain import per line
+
+[lint.isort]
+# https://www.odoo.com/documentation/latest/contributing/development/coding_guidelines.html#imports
+section-order = ["future", "standard-library", "third-party", "first-party", "local-folder"]
+known-first-party = ["odoo"]
+known-local-folder = ["odoo.addons"]
