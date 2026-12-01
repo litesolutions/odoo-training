@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class EstateProperty(models.Model):
@@ -7,7 +7,7 @@ class EstateProperty(models.Model):
 
     name = fields.Char(required=True)
     description = fields.Text()
-    postcode = fields.Char()
+    postcode = fields.Char(default=lambda self: self.env.company.zip)
     date_availability = fields.Date(
         copy=False,
         default=lambda self: fields.Date.add(fields.Date.context_today(self), months=3),
@@ -39,3 +39,12 @@ class EstateProperty(models.Model):
         copy=False,
         default='new',
     )
+
+    @api.model
+    def default_get(self, fields):
+        # Extending defaults: super() returns the original defaults (field
+        # defaults, context, user-defined ones). Only set ours as a fallback.
+        res = super().default_get(fields)
+        if 'facades' in fields and not res.get('facades'):
+            res['facades'] = 2
+        return res

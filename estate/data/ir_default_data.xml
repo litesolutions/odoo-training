@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- noupdate: set once at install, so later changes made by users are kept on module update -->
+<odoo noupdate="1">
+    <!-- Same as "Set Default" in developer mode: stored as an ir.default record -->
+    <function model="ir.default" name="set" eval="('estate.property', 'garden_orientation', 'south')"/>
+</odoo>

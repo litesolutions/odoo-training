@@ -4,6 +4,9 @@
         <field name="name">Properties</field>
         <field name="res_model">estate.property</field>
         <field name="view_mode">list,form</field>
+        <!-- search_default_<filter name>: filter enabled when the action opens.
+             default_<field>: prefills new records, here overriding the field default (2). -->
+        <field name="context">{'search_default_available': 1, 'default_bedrooms': 3}</field>
     </record>
 
     <record id="estate_property_view_list" model="ir.ui.view">
