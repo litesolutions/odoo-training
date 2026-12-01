@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- eval="..." is Python evaluated on the server: ref(), Command, DateTime, relativedelta... -->
+    <record id="property_office_space" model="estate.property">
+        <field name="name">Office Space in the City Centre</field>
+        <field name="description">Open space with meeting rooms, close to public transport.</field>
+        <field name="property_type_id" ref="property_type_office"/>
+        <field name="tag_ids" eval="[Command.set([ref('property_tag_renovated'), ref('property_tag_parking')])]"/>
+        <field name="salesperson_id" ref="base.user_admin"/>
+        <field name="postcode">1000</field>
+        <field name="date_availability" eval="(DateTime.today() + relativedelta(weeks=2)).strftime('%Y-%m-%d')"/>
+        <field name="expected_price">450000</field>
+        <field name="bedrooms">0</field>
+        <field name="living_area">220</field>
+        <field name="facades">2</field>
+        <field name="garage" eval="True"/>
+        <field name="state">offer_received</field>
+    </record>
+
+    <record id="property_casa_de_campo" model="estate.property">
+        <field name="name">Casa de Campo</field>
+        <field name="description">Stone country house with a large garden, surrounded by olive trees.</field>
+        <field name="property_type_id" ref="property_type_country_house"/>
+        <field name="tag_ids" eval="[Command.set([ref('property_tag_cozy'), ref('property_tag_quiet')])]"/>
+        <field name="salesperson_id" ref="base.user_demo"/>
+        <field name="postcode">28770</field>
+        <field name="date_availability" eval="(DateTime.today() + relativedelta(months=3)).strftime('%Y-%m-%d')"/>
+        <field name="expected_price">680000</field>
+        <field name="bedrooms">5</field>
+        <field name="living_area">300</field>
+        <field name="facades">4</field>
+        <field name="garage" eval="True"/>
+        <field name="garden" eval="True"/>
+        <field name="garden_area">2000</field>
+        <field name="garden_orientation">south</field>
+        <field name="state">offer_received</field>
+        <!-- One2many lines created inline with Command.create -->
+        <field name="offer_ids" eval="[
+            Command.create({'partner_id': ref('base.res_partner_12'), 'price': 640000}),
+        ]"/>
+    </record>
+
+    <record id="property_family_home" model="estate.property">
+        <field name="name">Family Home</field>
+        <field name="description">Bright home with a garden, near schools and shops.</field>
+        <field name="property_type_id" ref="property_type_house"/>
+        <field name="tag_ids" eval="[Command.set([ref('property_tag_cozy')])]"/>
+        <field name="salesperson_id" ref="base.user_demo"/>
+        <field name="postcode">1300</field>
+        <field name="expected_price">320000</field>
+        <field name="bedrooms">3</field>
+        <field name="living_area">140</field>
+        <field name="facades">2</field>
+        <field name="garden" eval="True"/>
+        <field name="garden_area">150</field>
+        <field name="garden_orientation">west</field>
+    </record>
+
+    <!-- Offers as separate records, linked through their Many2one -->
+    <record id="offer_office_space_acme" model="estate.property.offer">
+        <field name="property_id" ref="property_office_space"/>
+        <field name="partner_id" ref="base.res_partner_2"/>
+        <field name="price">400000</field>
+        <field name="status">refused</field>
+    </record>
+    <record id="offer_office_space_gemini" model="estate.property.offer">
+        <field name="property_id" ref="property_office_space"/>
+        <field name="partner_id" ref="base.res_partner_3"/>
+        <field name="price">435000</field>
+    </record>
+</odoo>
