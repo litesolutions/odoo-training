@@ -12,12 +12,15 @@
         <field name="arch" type="xml">
             <list string="Properties">
                 <field name="name" string="Title"/>
+                <field name="tag_ids" widget="many2many_tags"/>
                 <field name="postcode"/>
                 <field name="bedrooms"/>
                 <field name="living_area" string="Living Area (sqm)"/>
                 <field name="expected_price"/>
                 <field name="selling_price"/>
                 <field name="date_availability" string="Available From" optional="show"/>
+                <!-- <field name="offer_ids" widget="many2many_tags" readonly="1"/> -->
+                <field name="offer_ids"/>
             </list>
         </field>
     </record>
@@ -34,7 +37,11 @@
                         </h1>
                     </div>
                     <group>
+                        <field name="tag_ids" widget="many2many_tags" nolabel="1" placeholder="Tags"/>
+                    </group>
+                    <group>
                         <group>
+                            <field name="property_type_id"/>
                             <field name="postcode"/>
                             <field name="date_availability"/>
                         </group>
@@ -56,6 +63,15 @@
                                 <field name="garden_orientation"/>
                             </group>
                         </page>
+                        <page string="Offers">
+                            <field name="offer_ids"/>
+                        </page>
+                        <page string="Other Info">
+                            <group>
+                                <field name="salesperson_id"/>
+                                <field name="buyer_id"/>
+                            </group>
+                        </page>
                     </notebook>
                 </sheet>
             </form>
@@ -73,11 +89,18 @@
                 <field name="bedrooms"/>
                 <field name="living_area" string="Living Area (sqm)"/>
                 <field name="facades"/>
-                <!-- <separator/> -->
+                <field name="property_type_id"/>
+                <field name="tag_ids"/>
                 <filter
                     name="available"
                     string="Available"
                     domain="[('state', 'in', ['new', 'offer_received'])]"
+                />
+                <separator/> <!-- El separator añade una linea horizontal entre filtros, grupos, etc, para separarlos de forma visual -->
+                <filter
+                    name="at_least_three_bedrooms"
+                    string="3 or More Bedrooms"
+                    domain="[('bedrooms', '&gt;=', 3)]"
                 />
                 <group>
                     <filter

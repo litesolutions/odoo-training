@@ -45,3 +45,42 @@ class EstateProperty(models.Model):
         copy=False,
         default="new",
     )
+
+    property_type_id = fields.Many2one(
+        "estate.property.type",
+        string="Property Type",
+    )
+
+    buyer_id = fields.Many2one(
+        "res.partner",
+        string="Buyer",
+        copy=False,
+    )
+
+    salesperson_id = fields.Many2one(
+        "res.users",
+        string="Salesperson",
+        # default indica qué valor usar si no se proporciona un vendedor.
+        # lambda self crea una función corta que Odoo llama al calcular ese valor.
+        # self.env.user devuelve el registro del usuario actual en esa operación.
+        default=lambda self: self.env.user,
+        # Alternativa 1. Usar el ID del usuario actual.
+        # default=lambda self: self.env.uid,
+        # Alternativa 2. Usar un método definido antes del campo.
+        # default=_default_salesperson,
+    )
+
+    # Para la alternativa 2, descomenta este método y muévelo encima del campo.
+    # def _default_salesperson(self):
+    #     return self.env.user
+
+    tag_ids = fields.Many2many(
+        "estate.property.tag",
+        string="Tags",
+    )
+
+    offer_ids = fields.One2many(
+        "estate.property.offer",
+        "property_id",
+        string="Offers",
+    )
