@@ -39,7 +39,8 @@ Module updates and XML ids
   ``estate.estate_property_action``, by a row in ``ir.model.data``.
   ``env.ref('estate.estate_property_action')`` finds it.
 
-What ``-u`` does to records from data files:
+What ``-u`` does to records from data files (demo data files are always
+``noupdate``):
 
 ================================== ==========================
 Record                             On ``-u``
@@ -266,3 +267,41 @@ Tips & Warnings
   the ``name`` field by default. Offers have none, so they read
   ``estate.property.offer,1``, e.g. in breadcrumbs; ``_rec_name`` picks
   another field.
+
+One2many fields
+===============
+
+``offer_ids`` on ``estate.property`` is the reverse side of the Many2one
+``property_id`` on ``estate.property.offer``.
+
+- Stored (``store=True``, like any non-computed field) but without a column:
+  its data is the child table's ``property_id``, which must exist. The ORM
+  reads and writes it through that column, so it can be searched.
+- Offers created from the property's inline ``offer_ids`` list are linked
+  automatically: on save, the ORM writes the property's id into
+  ``property_id``, without any context key. See the ``offer_ids`` field in
+  `views/estate_property_views.xml <views/estate_property_views.xml>`__.
+- A child has exactly one parent. If records must be shared, use a Many2many.
+- Lines added or changed in the form are saved together with the parent.
+
+Tips & Warnings
+---------------
+
+- ⚠️ **Subquery searches:** ``[('offer_ids.price', '>', 100000)]`` becomes
+  ``EXISTS (SELECT ... FROM estate_property_offer WHERE price > 100000 AND
+  property_id = estate_property.id)``. ``property_id`` has no index, so this
+  gets slow on large tables: add ``index=True`` to it then. You also can't
+  sort or group by a One2many.
+- 💡 **Tags as a read-only summary:** ``widget="many2many_tags"`` also works on
+  a One2many. Use it with ``readonly="1"``, and only if the child has a
+  readable name: offers have no ``name`` field, so their tags would read
+  ``estate.property.offer,1``.
+- ⚠️ **Removing a tag detaches the child:** it detaches the offer from its
+  property. Since ``property_id`` is required, saving fails with a NOT NULL
+  error.
+- ⚠️ **Adding a tag moves a child:** it links an existing offer, which moves it
+  from its current property to this one.
+- ⚠️ **Context keys reach the lines:** a ``default_<field>`` key in the
+  context, e.g. ``default_validity``, also applies to offers added through the
+  property's form or ``write()``. Only ``create()`` removes these keys before
+  creating its One2many lines.
