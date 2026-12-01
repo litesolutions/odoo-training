@@ -1,0 +1,33 @@
+# Setup once per clone: pip install pre-commit && pre-commit install
+# Run on everything: pre-commit run --all-files
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-case-conflict
+      - id: check-executables-have-shebangs
+      - id: check-merge-conflict
+      - id: check-symlinks
+      - id: check-xml
+      - id: check-yaml
+      - id: debug-statements
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: trailing-whitespace
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      # No ruff-format: Odoo core code isn't auto-formatted
+      - id: ruff-check
+        args: [--fix]
+
+  - repo: https://github.com/OCA/odoo-pre-commit-hooks
+    rev: v0.2.28
+    hooks:
+      - id: oca-checks-odoo-module
+        # Odoo core uses <?xml version="1.0" encoding="utf-8"?>, not OCA's prettier style
+        args: [--disable=xml-header-wrong]
+      - id: oca-checks-po

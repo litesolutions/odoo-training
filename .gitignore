@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Tooling caches
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+node_modules/
+
+# Odoo runtime: config (may hold credentials), logs, filestore, DB dumps
+*.conf
+.odoorc
+.env
+*.log
+filestore/
+*.sql
+*.dump
+*.zip
+
+# Editors and OS (.vscode is tracked on purpose)
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Merge leftovers
+*.orig
+*.rej
