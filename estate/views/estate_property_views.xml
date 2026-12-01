@@ -70,7 +70,9 @@
         <field name="model">estate.property</field>
         <field name="arch" type="xml">
             <search string="Properties">
-                <field name="name"/>
+                <!-- filter_domain: 'self' is the text typed in the search bar -->
+                <field name="name" string="Title or Description"
+                       filter_domain="['|', ('name', 'ilike', self), ('description', 'ilike', self)]"/>
                 <field name="postcode"/>
                 <field name="expected_price"/>
                 <field name="bedrooms"/>
@@ -79,6 +81,24 @@
                 <separator/>
                 <filter name="available" string="Available"
                         domain="[('state', 'in', ['new', 'offer_received'])]"/>
+                <separator/>
+                <!-- uid: id of the current user -->
+                <filter name="created_by_me" string="Created by Me"
+                        domain="[('create_uid', '=', uid)]"/>
+                <separator/>
+                <!-- date="...": built-in month/quarter/year options; children add custom options.
+                     Relative date strings are parsed by the server in the user's timezone. -->
+                <filter name="filter_date_availability" string="Availability Date" date="date_availability">
+                    <filter name="available_this_week" string="This Week"
+                            domain="[('date_availability', '&gt;=', '=week_start'), ('date_availability', '&lt;', '=week_start +1w')]"/>
+                </filter>
+                <separator/>
+                <!-- Datetime: 'today =6H' is 6:00 local time, converted to UTC by the server.
+                     Filters in the same block are OR'ed, separate blocks are AND'ed. -->
+                <filter name="created_morning" string="Created Today, Morning Shift (6-14h)"
+                        domain="[('create_date', '&gt;=', 'today =6H'), ('create_date', '&lt;', 'today =14H')]"/>
+                <filter name="created_afternoon" string="Created Today, Afternoon Shift (14-22h)"
+                        domain="[('create_date', '&gt;=', 'today =14H'), ('create_date', '&lt;', 'today =22H')]"/>
                 <group>
                     <filter name="group_by_postcode" string="Postcode"
                             context="{'group_by': 'postcode'}"/>
