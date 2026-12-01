@@ -15,21 +15,22 @@ class EstateProperty(models.Model):
             res['facades'] = 2
         return res
 
-    name = fields.Char(required=True)
+    name = fields.Char(string="Title", required=True)
     description = fields.Text()
     postcode = fields.Char(default=lambda self: self.env.company.zip)
     date_availability = fields.Date(
+        string="Available From",
         copy=False,
         default=lambda self: fields.Date.add(fields.Date.context_today(self), months=3),
     )
     expected_price = fields.Float(required=True)
     selling_price = fields.Float(readonly=True, copy=False)
     bedrooms = fields.Integer(default=2)
-    living_area = fields.Integer()
+    living_area = fields.Integer(string="Living Area (sqm)")
     facades = fields.Integer()
     garage = fields.Boolean()
     garden = fields.Boolean()
-    garden_area = fields.Integer()
+    garden_area = fields.Integer(string="Garden Area (sqm)")
     garden_orientation = fields.Selection([
         ('north', "North"),
         ('south', "South"),
