@@ -27,6 +27,10 @@ Tips & Warnings
 - ⚠️ **readonly is only in the UI:** ``readonly=True`` doesn't protect a field
   from code or RPC: any user allowed to write properties can write
   ``selling_price``.
+- ⚠️ **Public methods can be called remotely:** any method whose name doesn't
+  start with ``_``, such as ``action_sold``, can be called over RPC by users
+  with access to the model, whether a button shows it or not. Hiding a button
+  isn't security; prefix internal methods with ``_``.
 
 Module updates and XML ids
 ==========================
@@ -225,7 +229,10 @@ rows.
 
 - Reading a field needs exactly one record: ``props.name`` on several records
   fails with "Expected singleton". Assigning works on all of them at once:
-  ``props.facades = 4`` is an ``UPDATE ... WHERE id IN (...)``.
+  ``props.facades = 4`` is an ``UPDATE ... WHERE id IN (...)``. That's why
+  ``action_refuse`` in `models/estate_property_offer.py
+  <models/estate_property_offer.py>`__ needs no loop, while ``action_accept``
+  reads values and loops.
 - An empty recordset is falsy. An empty Many2one is an empty recordset, not
   ``None``: ``prop.buyer_id.country_id.name`` gives ``False`` instead of
   failing. Test it with ``if prop.buyer_id:``.
@@ -412,3 +419,30 @@ Tips & Warnings
   ``TypeError``, and ``date == datetime`` is always ``False``, silently.
   Convert with ``.date()`` first, as in
   ``(offer.create_date or fields.Datetime.now()).date()``.
+
+Buttons and errors
+==================
+
+``type="object"`` buttons call a public method on the record, such as
+``action_sold`` in `models/estate_property.py
+<models/estate_property.py>`__; ``type="action"`` buttons open an action,
+referenced with ``%(xml_id)d``. That reference is replaced by the action's
+database id when the file loads, so the action must be defined before the
+button: earlier in the same file or in an earlier file.
+
+- An error rolls back the whole call: when ``action_accept`` runs on two
+  offers of the same property, the second one fails and the first one's
+  acceptance is undone too.
+- ``UserError`` and its subclasses (``ValidationError``, ``AccessError``,
+  ``MissingError``) show their message to the user in a dialog.
+- A returned dict is run as an action by the web client, e.g. to open
+  another view; anything else reloads the form. Return ``True`` rather than
+  nothing: the (deprecated) XML-RPC API can't send ``None`` back, so the
+  caller gets an error although the change was saved.
+
+Tips & Warnings
+---------------
+
+- ⚠️ **No f-strings in messages:** ``self.env._(f"Offer {name} refused")``
+  can't be translated, since translations are looked up by the literal text.
+  Pass the values as arguments: ``self.env._("Offer %s refused", name)``.

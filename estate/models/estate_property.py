@@ -82,7 +82,7 @@ class EstateProperty(models.Model):
         if 'cancelled' in self.mapped('state'):
             raise UserError(self.env._("Cancelled properties cannot be sold."))
         self.state = 'sold'
-        return True
+        return True  # not None: XML-RPC can't send None back
 
     def action_cancel(self):
         if 'sold' in self.mapped('state'):

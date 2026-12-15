@@ -57,5 +57,6 @@ class EstatePropertyOffer(models.Model):
         return True
 
     def action_refuse(self):
+        # Assigning on a recordset writes all its records: no loop needed
         self.status = 'refused'
         return True
