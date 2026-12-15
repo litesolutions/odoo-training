@@ -214,3 +214,55 @@ Tips & Warnings
 - ⚠️ **No property paths in views:** ``create_date.hour_number`` works in
   Python domains, but view validation rejects it, so "any day's morning"
   can't be a plain view filter.
+
+Recordsets
+==========
+
+``self``, ``prop.offer_ids`` or ``env['estate.property'].search([])`` are
+recordsets: ordered sets of 0, 1 or more records of one model, not lists of
+rows.
+
+- Reading a field needs exactly one record: ``props.name`` on several records
+  fails with "Expected singleton". Assigning works on all of them at once:
+  ``props.facades = 4`` is an ``UPDATE ... WHERE id IN (...)``.
+- An empty recordset is falsy. An empty Many2one is an empty recordset, not
+  ``None``: ``prop.buyer_id.country_id.name`` gives ``False`` instead of
+  failing. Test it with ``if prop.buyer_id:``.
+- ``mapped('bedrooms')`` gives a list of values; ``mapped('tag_ids')`` gives a
+  recordset, without duplicates. ``filtered()`` and ``sorted()`` return
+  recordsets too, and ``|``, ``&``, ``-`` and ``in`` work like set operations.
+- ``browse(id)`` doesn't query the database: ``browse(999999)`` is truthy and
+  only fails on the first field read ("Record does not exist or has been
+  deleted"). ``exists()`` keeps the records that do exist.
+- Recordsets don't change: ``with_context()`` and ``with_user()`` return a new
+  recordset with the same records and another environment, so use their
+  result. ``env.context`` itself is read-only.
+
+Prefetching
+-----------
+
+Looping over a recordset doesn't cost one query per record. The first field
+read on one record loads the model's stored fields for all the records of the
+set, and following a Many2one does the same for the related records. Reading
+the title and property type of every property takes 2 queries, whether there
+are 3 properties or 300.
+
+Tips & Warnings
+---------------
+
+- ⚠️ **NULL reads as False or 0:** empty Char, Text and Boolean fields read
+  ``False``, Integer ``0`` and Float ``0.0``. Domains follow suit:
+  ``('living_area', '=', 0)`` becomes ``living_area IN (0) OR living_area IS
+  NULL``. Raw SQL has to handle NULL itself.
+- ⚠️ **Archived records:** ``search()`` adds ``active IS TRUE`` unless the
+  domain mentions ``active`` or the context has ``active_test=False``.
+  ``browse()`` and ``env.ref()`` still return archived records.
+- 💡 **What copy() copies:** Many2many links (tags), not One2many lines
+  (offers). Fields with ``copy=False`` get their default (``state``), and
+  ``name`` gets " (copy)".
+- 💡 **Writing x2many fields:** ``prop.tag_ids += tag`` adds a tag,
+  ``prop.tag_ids = tag`` replaces them all.
+- 💡 **Display name:** records are shown by their ``display_name``, taken from
+  the ``name`` field by default. Offers have none, so they read
+  ``estate.property.offer,1``, e.g. in breadcrumbs; ``_rec_name`` picks
+  another field.
