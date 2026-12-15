@@ -446,3 +446,31 @@ Tips & Warnings
 - ⚠️ **No f-strings in messages:** ``self.env._(f"Offer {name} refused")``
   can't be translated, since translations are looked up by the literal text.
   Pass the values as arguments: ``self.env._("Offer %s refused", name)``.
+
+Translations
+============
+
+`i18n/estate.pot <i18n/estate.pot>`__ lists the module's translatable terms
+and `i18n/es.po <i18n/es.po>`__ their Spanish translations. Labels, selection
+values, menus, views and constraint messages are copied to the database when
+the module loads; messages from Python code (``self.env._(...)``) are read
+from the ``.po`` files when used.
+
+- 💡 **Generate the files with Odoo:** export them from Settings >
+  Translations > Import / Export (developer mode), or with
+  ``odoo-bin i18n export -c <config> estate -l pot es``, which writes both
+  files into ``i18n/``. Odoo sorts the entries, wraps the lines and keeps the
+  existing translations, so the next export only shows real changes.
+- ⚠️ **In-place export loses code translations:** the command above empties
+  ``es.po`` before reading it, and messages from Python code are translated
+  only in that file, so they come out untranslated. Export the language to
+  another file (``-l es -o /tmp/es.po``) and move it to ``i18n/es.po``.
+- ⚠️ **Start from the customer's database:** if it has more translations than
+  the code, or translations changed in the UI, export from that database and
+  commit the result first, then add your own translations on top.
+- 💡 **One file for all variants:** a language like Spanish has regional
+  variants (``es_ES``, ``es_MX``, ``es_AR``...). For ``es_MX``, Odoo loads
+  ``es.po``, then ``es_419.po`` (Latin America: 419 is the UN M.49 region code
+  used in language tags), then ``es_MX.po``, each one overriding the previous.
+  A single ``es.po`` covers all of them; add a regional file only for the
+  terms that differ.
