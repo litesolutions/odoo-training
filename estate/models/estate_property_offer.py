@@ -1,4 +1,4 @@
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class EstatePropertyOffer(models.Model):
@@ -15,3 +15,28 @@ class EstatePropertyOffer(models.Model):
     )
     partner_id = fields.Many2one('res.partner', string="Partner", required=True)
     property_id = fields.Many2one('estate.property', required=True)
+    validity = fields.Integer(string="Validity (days)", default=7)
+    date_deadline = fields.Date(
+        string="Deadline",
+        compute='_compute_date_deadline',
+        inverse='_inverse_date_deadline',
+    )
+
+    # create_date is only set once the record is saved: fall back to now before that
+    @api.depends('create_date', 'validity')
+    def _compute_date_deadline(self):
+        for offer in self:
+            # create_date is a datetime: .date() makes it a date, as datetime/date mixes raise TypeError
+            start = (offer.create_date or fields.Datetime.now()).date()
+            # date + relativedelta(days=...) stays a date
+            offer.date_deadline = fields.Date.add(start, days=offer.validity)
+            # Equivalent code:
+            # offer.date_deadline = start + relativedelta(days=offer.validity)
+
+    def _inverse_date_deadline(self):
+        for offer in self.filtered('date_deadline'):
+            start = (offer.create_date or fields.Datetime.now()).date()
+            # date - date gives a timedelta, whose .days is the whole number of days
+            offer.validity = (offer.date_deadline - start).days
+            # Not relativedelta(offer.date_deadline, start).days: it splits the gap
+            # into months and days, e.g. 40 days from January 1 give months=1, days=9.
