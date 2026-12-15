@@ -23,6 +23,11 @@ class EstatePropertyOffer(models.Model):
         inverse='_inverse_date_deadline',
     )
 
+    _check_price = models.Constraint(
+        'CHECK(price > 0)',
+        "The offer price must be strictly positive.",
+    )
+
     # create_date is only set once the record is saved: fall back to now before that
     @api.depends('create_date', 'validity')
     def _compute_date_deadline(self):
