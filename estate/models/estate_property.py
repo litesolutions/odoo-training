@@ -3,7 +3,7 @@ from dateutil.relativedelta import relativedelta
 
 class EstateProperty(models.Model):
   _name = 'estate.property'
-  _description = "Manage the properties across the Real Estate management"
+  _description = "Property entities across the Real Estate management"
 
   name = fields.Char(required=True)
   description = fields.Text()
@@ -28,3 +28,8 @@ class EstateProperty(models.Model):
         default="new",
         copy=False,
         required=True)
+  property_type_id = fields.Many2one("estate.property.type", string="Property Type")
+  user_id = fields.Many2one("res.users", string='Salesperson', default=lambda self: self.env.user)
+  partner_id = fields.Many2one("res.partner", string="Buyer", copy=False)
+  tag_ids = fields.Many2many("estate.property.tag")
+  offer_ids = fields.One2many("estate.property.offer", "property_id", string="Offers")

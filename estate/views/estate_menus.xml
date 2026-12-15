@@ -4,5 +4,9 @@
     <menuitem id="first_level_menu" name="Properties">
       <menuitem id="properties_action" action="estate_property_action" />
     </menuitem>
+    <menuitem id="settings_menu" name="Settings">
+      <menuitem id="property_types_action" action="estate_property_types_action" />
+      <menuitem id="property_tags_action" action="estate_property_tags_action" />
+    </menuitem>
   </menuitem>
 </odoo>
