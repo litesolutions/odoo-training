@@ -40,3 +40,8 @@ class EstatePropertyOffer(models.Model):
             offer.validity = (offer.date_deadline - start).days
             # Not relativedelta(offer.date_deadline, start).days: it splits the gap
             # into months and days, e.g. 40 days from January 1 give months=1, days=9.
+
+    # Onchanges never call inverses: without this, validity would only update on save
+    @api.onchange('date_deadline')
+    def _onchange_date_deadline(self):
+        self._inverse_date_deadline()

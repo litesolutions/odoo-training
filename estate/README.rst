@@ -305,3 +305,75 @@ Tips & Warnings
   context, e.g. ``default_validity``, also applies to offers added through the
   property's form or ``write()``. Only ``create()`` removes these keys before
   creating its One2many lines.
+
+Computed fields
+===============
+
+``total_area`` and ``best_price`` on properties and ``date_deadline`` on
+offers are computed: a method sets their value from the fields listed in
+``@api.depends``.
+
+- Not stored by default: computed on first read, then kept in the ORM cache
+  until the transaction ends. A web request is one transaction, committed at
+  the end, so each new screen or call computes it again.
+- Read-only by default, unless it has an ``inverse`` method: ``date_deadline``
+  is editable without ``readonly=False``.
+- ``store=True`` keeps the value in a column, updated when a dependency
+  changes.
+- Dependencies can follow relations: ``@api.depends('offer_ids.price')``
+  updates ``best_price`` when an offer's price changes.
+- Prefer them to onchanges: an onchange only runs in the form view, a
+  computed field also runs when code creates or writes records.
+
+``@api.depends`` builds a dependency graph. When a dependency changes,
+nothing is computed right away:
+
+- a non-stored field is dropped from the cache, and its next read computes it
+  again;
+- a stored field is marked as to compute, and is computed on its next read,
+  before a search on it, or at the latest when changes are written to the
+  database (at the end of the request).
+
+Tips & Warnings
+---------------
+
+- ⚠️ **Missing dependency:** changing a field the method reads but
+  ``@api.depends`` doesn't list doesn't trigger a recompute: the value stays
+  outdated until a listed dependency changes. A non-stored field is also
+  fixed at the next request, which computes it from scratch; a stored one
+  stays wrong in the database.
+- ⚠️ **No @api.depends at all:** a non-stored field is computed once per
+  request, so it's fresh on each screen but not after a change in the same
+  request. A stored one is computed only for the records that exist when its
+  column is created (module install or upgrade): records created later stay
+  empty, and changes never update it.
+- ⚠️ **Assign every record:** a read-only, non-stored field must get a value
+  on every record, even ``0`` or ``False``, or reading it fails with "Compute
+  method failed to assign" (a field ``default`` doesn't help). An editable
+  non-stored one falls back to ``False``. A stored one gets its ``default`` on
+  creation, but on later recomputes it silently keeps its previous value.
+- 💡 **Loop over self:** ``self`` can hold many records. A list view computes
+  all its rows in a single call, hence ``for prop in self``.
+- ⚠️ **Non-stored fields can't be searched:** a domain on ``best_price`` fails
+  with "Field has no SQL representation because it is not stored". To search,
+  sort or group by a computed field, use ``store=True`` (or a ``search=``
+  method, for searching only).
+- ⚠️ **Inverses run on save:** in the form, changing ``validity`` updates
+  ``date_deadline`` at once, because computes run during onchanges. Changing
+  ``date_deadline`` only updates ``validity`` on save: onchanges never call
+  inverse methods.
+- 💡 **Live inverse:** an onchange calling the inverse updates ``validity``
+  while editing; the inverse still runs on save. See
+  ``_onchange_date_deadline`` in `models/estate_property_offer.py
+  <models/estate_property_offer.py>`__; standard does the same, e.g. for
+  ``service_policy`` on products in ``sale_timesheet``.
+- ⚠️ **Editable without inverse:** a non-stored computed field with
+  ``readonly=False`` keeps a written value only in the cache, so it's lost at
+  the next request. Give it an ``inverse`` to save it elsewhere.
+- ⚠️ **Raw SQL bypasses the cache:** after ``env.cr.execute('UPDATE ...')``,
+  records keep their cached values until the transaction ends or
+  ``env.invalidate_all()`` is called.
+- ⚠️ **ORM writes are buffered:** a raw ``SELECT`` doesn't see an ORM write
+  (``prop.state = 'sold'``) until it's flushed: by a ``search()`` on that
+  field, at the end of the request, or with ``env.flush_all()``. Flush before
+  raw SQL that reads ORM-written data.
