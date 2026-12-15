@@ -118,12 +118,14 @@ Context
 
 .. code-block:: xml
 
-    <field name="context">{'default_living_area': 100}</field>
+    <field name="context">{'search_default_available': 1, 'default_living_area': 100}</field>
 
 ``default_<field>`` keys in an action's or button's context override field and
 user-defined defaults. The "Properties" action in
 `views/estate_property_views.xml <views/estate_property_views.xml>`__ prefills
 ``living_area`` with 100 this way.
+``search_default_<filter name>`` keys work alike for search filters: the same
+action enables the "Available" filter when it opens.
 
 - ⚠️ **Context keys spread:** a ``default_<field>`` key applies to every
   record created while the context is active, in any model with a field of
@@ -160,3 +162,55 @@ user-defined defaults. The "Properties" action in
 - ⚠️ **No dependency between fields:** ``default_get()`` receives field names
   only, never the values given to ``create()``, so a default can't read
   another field of the record. Use a computed field instead.
+
+Search view domains
+===================
+
+Search view domains, such as the filters in
+`views/estate_property_views.xml <views/estate_property_views.xml>`__, are
+evaluated in the browser by the web client's Python-like interpreter (paths
+under ``addons/web/static/src/``):
+
+- ``search/search_model.js`` ``domainEvalContext``: the action's context
+  merged with the user's context.
+- ``core/domain.js`` ``Domain.toList(context)``: evaluates the domain with it.
+- ``core/py_js/py_interpreter.js``: unknown names fall back to ``BUILTINS``,
+  and only functions listed in ``allowedFns`` can be called.
+- ``core/py_js/py_builtin.js`` ``BUILTINS``: the helpers below.
+
+Names available there:
+
+- ``uid``, ``lang``, ``tz``, ``allowed_company_ids``: the user's context.
+- ``context_today()``: a date object, in the browser's timezone.
+- ``today``: a string, the browser's local date; ``today()`` fails.
+- ``now``: a string, the UTC datetime.
+- ``datetime``, ``relativedelta``, ``time``: date arithmetic.
+- ``self``: the typed text, in a search field's ``filter_domain`` only.
+- ``active_id``: only when the action's context has it, e.g. an action opened
+  from a record.
+- ``parent``: not in search views; only in One2many lines of a form.
+
+Relative date strings (``'today +1d'``, ``'=week_start +1w'``,
+``'today =6H'``) are not evaluated by the browser: the server parses them in
+the user's timezone, with the week start of the user's language (see the
+docstring of ``parse_date`` in ``odoo/tools/date_utils.py`` for the syntax).
+They are the simplest way to filter on dates.
+
+Tips & Warnings
+---------------
+
+- ⚠️ **Datetimes are in UTC:** relative date strings handle the conversion;
+  otherwise build local bounds and call ``.to_utc()``. ``now`` is already UTC.
+- ⚠️ **Date-only strings on datetime fields:** on the server, ``'2026-12-15'``
+  compared with a datetime field is read in the user's timezone (2026-12-14
+  23:00 UTC in Brussels); a full datetime string is taken as UTC.
+- 💡 **Browser vs server:** ``eval="..."`` in data files, such as
+  `data/ir_default_data.xml <data/ir_default_data.xml>`__, is Python
+  evaluated on the server (``DateTime``, ``relativedelta``...); search filters
+  run in the browser.
+- 💡 **OR and AND:** filters in the same block are OR'ed; blocks split by
+  ``<separator/>`` are AND'ed.
+- 💡 **Escaping:** write ``<`` as ``&lt;`` in XML attributes; ``>`` may stay.
+- ⚠️ **No property paths in views:** ``create_date.hour_number`` works in
+  Python domains, but view validation rejects it, so "any day's morning"
+  can't be a plain view filter.
