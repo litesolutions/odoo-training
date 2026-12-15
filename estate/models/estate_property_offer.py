@@ -41,3 +41,27 @@ class EstatePropertyOffer(models.Model):
         else fields.Date.context_today(record)
       )
       record.validity = (record.date_deadline - base_date).days
+
+  def accept_offer(self):
+    for record in self:
+      record.status = 'accepted'
+      property_rec = record.property_id
+      property_rec.partner_id = record.partner_id.id
+      property_rec.selling_price = record.price
+      for offer in property_rec.offer_ids:
+        if offer != record:
+          offer.status = 'refused'
+    return True
+
+  def refuse_offer(self):
+    for record in self:
+      record.status = 'refused'
+      property_rec = record.property_id
+      accepted_offer = False
+      for offer in property_rec.offer_ids:
+        if offer.status == 'accepted':
+          accepted_offer = True
+      if accepted_offer == False:
+        property_rec.selling_price = 0
+        property_rec.partner_id = None
+    return True

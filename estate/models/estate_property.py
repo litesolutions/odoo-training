@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import api, fields, models, exceptions
 from dateutil.relativedelta import relativedelta
 
 class EstateProperty(models.Model):
@@ -54,3 +54,15 @@ class EstateProperty(models.Model):
     else:
       self.garden_area = 0
       self.garden_orientation = False
+
+  def sell_property(self):
+    if 'cancelled' in self.mapped("state"):
+      raise exceptions.UserError("A cancelled property cannot be sold.")
+    self.state = 'sold'
+    return True
+
+  def cancel_property(self):
+    if 'sold' in self.mapped("state"):
+      raise exceptions.UserError("A sold property cannot be cancelled.")
+    self.state = 'cancelled'
+    return True
