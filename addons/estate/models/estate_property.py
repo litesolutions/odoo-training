@@ -167,28 +167,21 @@ class EstateProperty(models.Model):
         "The selling price must be positive.",
     )
 
-    @api.constrains("expected_price", "selling_price")
+    # @api.constrains("expected_price", "selling_price") Si añades el campo de "expected_price", también lo va a usar como check, y en nuestro caso no tiene sentido ya que el único campo que se debe tener en cuenta a la hora de hacer el constrain es el "selling_price"
+    @api.constrains("selling_price")
     def _check_selling_price_ratio(self):
         for record in self:
-
-            if float_is_zero(
-                record.selling_price,
-                precision_digits=2,
-            ):
+            if float_is_zero(record.selling_price, precision_digits=2):
                 continue
-
             minimum_price = record.expected_price * 0.9
 
-            if float_compare(
-                record.selling_price,
-                minimum_price,
-                precision_digits=2,
-            ) < 0:
-                # raise ValidationError(
-                # #     _("The selling price cannot be lower than 90% of the expected price.")
-                #     self.env._("The selling price cannot be lower than 90% of the expected price.")
-                # )
+            if float_compare(record.selling_price, minimum_price,precision_digits=2) < 0:
+
                 raise ValidationError(
-                    _("The selling price cannot be lower "
-                    "than 90% of the expected price.")
+                # #     _("The selling price cannot be lower than 90% of the expected price.")
+                    self.env._(r"The selling price cannot be lower than 90% of the expected price.")
                 )
+                # raise ValidationError(
+                #     _("The selling price cannot be lower "
+                #     "than 90% of the expected price.")
+                # )
