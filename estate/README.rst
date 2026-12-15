@@ -377,3 +377,38 @@ Tips & Warnings
   (``prop.state = 'sold'``) until it's flushed: by a ``search()`` on that
   field, at the end of the request, or with ``env.flush_all()``. Flush before
   raw SQL that reads ORM-written data.
+
+Dates and datetimes
+===================
+
+- A ``fields.Date`` field holds a Python ``datetime.date``.
+- A ``fields.Datetime`` field, such as ``create_date``, holds a
+  ``datetime.datetime`` in UTC.
+- A ``Date`` field also accepts a Python ``datetime`` (``datetime.now()``) or
+  a string (``'2027-01-31 23:30:00'``) and keeps only the date.
+- ``relativedelta`` handles months: ``date(2027, 1, 31) +
+  relativedelta(months=1)`` is February 28. A date stays a date unless hours
+  or smaller units are added (see below).
+  ``fields.Date.add(d, days=7)`` is ``d + relativedelta(days=7)``.
+- ``date - date`` gives a ``timedelta``: ``(deadline - start).days`` counts
+  days, as in the offer's inverse.
+
+Tips & Warnings
+---------------
+
+- ⚠️ **Timezone ignored:** a ``datetime`` assigned to a ``Date`` field keeps
+  its calendar date as written; any ``tzinfo`` is ignored, nothing is
+  converted. 00:30 on February 1 in Brussels (``+01:00``) is stored as
+  February 1, though it's still January 31 in UTC. A naive UTC value such as
+  ``fields.Datetime.now()`` keeps its UTC date: at 00:30 in Brussels, the
+  previous day. ``fields.Date.context_today(self)`` gives the user's date.
+- ⚠️ **Hours turn a date into a datetime:** ``date + relativedelta(hours=2)``
+  is a ``datetime``, while ``date + timedelta(hours=30)`` stays a ``date`` and
+  only counts whole days.
+- ⚠️ **relativedelta isn't a day count:** ``relativedelta(d2, d1).days`` is
+  what's left after whole months: e.g. 40 days from January 1 give
+  ``months=1, days=9``. Use ``(d2 - d1).days``.
+- ⚠️ **No mixing:** ``datetime - date`` and ``datetime < date`` raise a
+  ``TypeError``, and ``date == datetime`` is always ``False``, silently.
+  Convert with ``.date()`` first, as in
+  ``(offer.create_date or fields.Datetime.now()).date()``.
