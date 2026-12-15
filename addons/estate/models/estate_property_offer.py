@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError
 
 # from odoo.tools import formatLang
 
@@ -75,3 +76,50 @@ class EstatePropertyOffer(models.Model):
                 record.validity = (
                     record.date_deadline - creation_date
                 ).days
+
+    def action_accept(self):
+        for offer in self:
+            property_record = offer.property_id
+
+            if property_record.state in ("sold", "canceled"):
+                raise UserError(
+                    _("This property is already closed.")
+                )
+
+            other_accepted = (
+                property_record.offer_ids - offer
+            ).filtered(
+                lambda other: other.status == "accepted"
+            )
+
+            if other_accepted:
+                raise UserError(
+                    _("Only one offer can be accepted per property.")
+                )
+
+            offer.status = "accepted"
+
+            property_record.write({
+                "buyer_id": offer.partner_id.id,
+                "selling_price": offer.price,
+                "state": "offer_accepted",
+            })
+
+        return True
+
+    def action_refuse(self):
+        for offer in self:
+
+            if offer.property_id.state in ("sold", "canceled"):
+                raise UserError(
+                    _("This property is already closed.")
+                )
+
+            if offer.status == "accepted":
+                raise UserError(
+                    _("An accepted offer cannot be refused.")
+                )
+
+            offer.status = "refused"
+
+        return True
