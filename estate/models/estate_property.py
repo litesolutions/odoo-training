@@ -1,9 +1,18 @@
-from odoo import api, fields, models, exceptions
+from odoo import api, fields, models, exceptions, tools
 from dateutil.relativedelta import relativedelta
 
 class EstateProperty(models.Model):
   _name = 'estate.property'
   _description = "Property entities across the Real Estate management"
+  _check_expected_price = models.Constraint(
+    'CHECK(expected_price > 0)',
+    'The expected price should greater than 0.'
+  )
+  _check_selling_price = models.Constraint(
+    'CHECK(selling_price >= 0)',
+    'The selling price should be positive, or 0.'
+  )
+
 
   name = fields.Char(required=True)
   description = fields.Text()
@@ -66,3 +75,12 @@ class EstateProperty(models.Model):
       raise exceptions.UserError("A sold property cannot be cancelled.")
     self.state = 'cancelled'
     return True
+
+  @api.constrains('selling_price')
+  def _check_selling_price(self):
+    for record in self:
+      if tools.float_is_zero(record.selling_price, precision_digits=2):
+        return True
+      pc90 = (record.expected_price * 0.90)
+      if tools.float_compare(record.selling_price, pc90, precision_digits=2) == -1:
+        raise exceptions.ValidationError(self.env._(r"The selling price must be at least 90% of the expected price."))

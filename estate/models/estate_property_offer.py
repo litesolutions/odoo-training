@@ -5,6 +5,10 @@ from odoo import api, fields, models
 class EstatePropertyOffer(models.Model):
   _name = 'estate.property.offer'
   _description = "Offers on property"
+  _check_offer_price = models.Constraint(
+    'CHECK(price > 0)',
+    'The offer price should greater than 0.'
+  )
 
   price = fields.Float()
   status = fields.Selection(
