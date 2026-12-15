@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.exceptions import UserError
 
 
 class EstatePropertyOffer(models.Model):
@@ -45,3 +46,16 @@ class EstatePropertyOffer(models.Model):
     @api.onchange('date_deadline')
     def _onchange_date_deadline(self):
         self._inverse_date_deadline()
+
+    def action_accept(self):
+        for offer in self:
+            if 'accepted' in offer.property_id.offer_ids.mapped('status'):
+                raise UserError(self.env._("An offer has already been accepted for this property."))
+            offer.status = 'accepted'
+            offer.property_id.buyer_id = offer.partner_id
+            offer.property_id.selling_price = offer.price
+        return True
+
+    def action_refuse(self):
+        self.status = 'refused'
+        return True
